@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Pédiatrie UNIFA — Complet</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --card: #111827;
+  --border: #1e2a3a;
+  --text: #e8f0fe;
+  --muted: #6b7a99;
+  --accent: #3b82f6;
+  --green: #10b981;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+  --teal: #06b6d4;
+  --yellow: #eab308;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG EFFECT */
+body::before {
+  content:'';
+  position:fixed;
+  top:-50%;left:-50%;
+  width:200%;height:200%;
+  background: radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.07) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 80%, rgba(139,92,246,0.06) 0%, transparent 50%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* HEADER */
+header {
+  position: relative;
+  z-index:10;
+  padding: 32px 20px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 100%);
+}
+.header-badge {
+  display:inline-block;
+  background: rgba(59,130,246,0.15);
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius:20px;
+  padding:4px 14px;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  color: var(--accent);
+  margin-bottom:12px;
+}
+header h1 {
+  font-family:'Playfair Display', serif;
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight:900;
+  line-height:1.1;
+  background: linear-gradient(135deg, #e8f0fe, #93c5fd, #818cf8);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+header p {
+  margin-top:8px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+/* SCORE HEADER */
+.score-header {
+  position: sticky;
+  top:0;
+  z-index:100;
+  background: rgba(10,14,26,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items:center;
+  gap:12px;
+}
+.score-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); white-space:nowrap; }
+.score-bar-wrap { flex:1; background:var(--border); border-radius:20px; height:8px; overflow:hidden; }
+.score-bar-fill { height:100%; background:linear-gradient(90deg, var(--accent), var(--green)); border-radius:20px; transition:width 0.5s ease; width:0%; }
+.score-num { font-size:13px; font-weight:800; color:var(--text); white-space:nowrap; min-width:60px; text-align:right; }
+.q-counter { font-size:12px; color:var(--muted); white-space:nowrap; }
+
+/* SECTION DIVIDER */
+.section-divider {
+  position:relative;
+  z-index:5;
+  margin: 30px 16px 16px;
+  padding: 14px 18px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.section-divider.blue  { background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); }
+.section-divider.green { background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); }
+.section-divider.orange{ background:rgba(245,158,11,0.08);  border:1px solid rgba(245,158,11,0.25); }
+.section-divider.purple{ background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.25); }
+.section-divider.pink  { background:rgba(236,72,153,0.08);  border:1px solid rgba(236,72,153,0.25); }
+.section-divider.teal  { background:rgba(6,182,212,0.08);   border:1px solid rgba(6,182,212,0.25); }
+.section-icon { font-size:24px; }
+.section-info h2 { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; }
+.section-info p  { font-size:12px; color:var(--muted); margin-top:2px; }
+.section-divider.blue  .section-info h2 { color:#93c5fd; }
+.section-divider.green .section-info h2 { color:#6ee7b7; }
+.section-divider.orange.section-info h2 { color:#fcd34d; }
+.section-divider.purple.section-info h2 { color:#c4b5fd; }
+.section-divider.pink  .section-info h2 { color:#f9a8d4; }
+.section-divider.teal  .section-info h2 { color:#67e8f9; }
+
+/* QUESTION CARD */
+.q-wrap { padding: 0 16px 14px; position:relative; z-index:5; }
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  transition: border-color 0.3s;
+}
+.q-card.answered { border-color: rgba(59,130,246,0.3); }
+.q-num {
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.q-text {
+  font-size:14px;
+  font-weight:700;
+  line-height:1.5;
+  margin-bottom:14px;
+  color:var(--text);
+}
+.q-opts { display:grid; gap:7px; }
+.q-opt {
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 14px;
+  text-align:left;
+  color:var(--text);
+  font-family:'Nunito',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  width:100%;
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.q-opt:hover:not(:disabled) { border-color:var(--accent); background:rgba(59,130,246,0.07); }
+.q-opt:disabled { cursor:default; }
+.q-opt.correct { border-color:var(--green)!important; background:rgba(16,185,129,0.12)!important; color:#6ee7b7; }
+.q-opt.wrong   { border-color:var(--red)!important;   background:rgba(239,68,68,0.12)!important;  color:#fca5a5; }
+.opt-letter {
+  flex-shrink:0;
+  width:20px; height:20px;
+  border-radius:50%;
+  background:var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800;
+  margin-top:1px;
+}
+.q-opt.correct .opt-letter { background:var(--green); color:#fff; }
+.q-opt.wrong   .opt-letter { background:var(--red);   color:#fff; }
+.q-feedback {
+  margin-top:10px;
+  font-size:12px;
+  border-radius:8px;
+  padding:8px 12px;
+  line-height:1.6;
+  display:none;
+  animation: fadeIn 0.3s ease;
+}
+.q-feedback.show { display:block; }
+.q-feedback.ok { background:rgba(16,185,129,0.1); color:#6ee7b7; border:1px solid rgba(16,185,129,0.2); }
+.q-feedback.ko { background:rgba(239,68,68,0.08); color:#fca5a5; border:1px solid rgba(239,68,68,0.2); }
+
+/* CAS CLINIQUE */
+.cas-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  margin:0 16px 14px;
+  overflow:hidden;
+  position:relative;
+  z-index:5;
+}
+.cas-header {
+  padding:14px 18px 12px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.cas-num-badge {
+  flex-shrink:0;
+  background:var(--purple);
+  color:#fff;
+  font-size:10px;
+  font-weight:800;
+  padding:3px 10px;
+  border-radius:20px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-top:2px;
+}
+.cas-titre { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:#c4b5fd; }
+.cas-vignette {
+  margin:14px 18px;
+  background:rgba(139,92,246,0.06);
+  border:1px solid rgba(139,92,246,0.2);
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:13px;
+  line-height:1.7;
+  color:#ddd6fe;
+}
+.cas-vignette strong { color:#c4b5fd; }
+.cas-questions { padding:0 18px 18px; display:grid; gap:10px; }
+.cas-q { }
+.cas-q-text { font-size:13px; font-weight:700; margin-bottom:8px; color:var(--text); }
+.cas-q-opts { display:grid; gap:6px; }
+
+/* DOTS PROGRESS */
+.dots-bar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  padding:14px 16px 8px;
+  position:relative;
+  z-index:5;
+}
+.dot {
+  width:8px; height:8px;
+  border-radius:50%;
+  background:var(--border);
+  transition:background 0.3s;
+}
+.dot.done-ok { background:var(--green); }
+.dot.done-ko { background:var(--red); }
+
+/* RESULT */
+#result-screen {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(10,14,26,0.97);
+  z-index:200;
+  overflow-y:auto;
+  padding:30px 20px 60px;
+}
+.result-inner { max-width:500px; margin:0 auto; text-align:center; }
+.result-emoji { font-size:64px; margin-bottom:16px; animation:bounce 0.6s; }
+.result-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:900; margin-bottom:8px; background:linear-gradient(135deg,#93c5fd,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.result-score { font-size:48px; font-weight:800; margin:16px 0 8px; color:var(--text); }
+.result-sub   { font-size:15px; color:var(--muted); margin-bottom:28px; }
+.result-bars  { display:grid; gap:10px; margin-bottom:28px; text-align:left; }
+.rb-item { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+.rb-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin-bottom:6px; }
+.rb-bar { background:var(--border); height:8px; border-radius:20px; overflow:hidden; margin-bottom:4px; }
+.rb-fill { height:100%; border-radius:20px; transition:width 1s ease; }
+.rb-score { font-size:12px; color:var(--text); }
+.restart-btn {
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:14px 36px;
+  font-family:'Nunito',sans-serif;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  letter-spacing:0.5px;
+  box-shadow:0 8px 32px rgba(59,130,246,0.3);
+}
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+.section-score-chip {
+  margin-left:auto;
+  background:rgba(255,255,255,0.07);
+  border-radius:20px;
+  padding:3px 10px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  white-space:nowrap;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">UNIFA · Dr. Youvenson 2024</div>
+  <h1>Grand Quiz de Pédiatrie</h1>
+  <p>50 questions + 5 cas cliniques · 5 cours couverts</p>
+</header>
+
+<div class="score-header">
+  <span class="score-label">Score</span>
+  <div class="score-bar-wrap"><div class="score-bar-fill" id="global-bar"></div></div>
+  <span class="score-num" id="global-score">0 / 0</span>
+  <span class="q-counter" id="q-counter">0 / 65</span>
+</div>
+
+<div class="dots-bar" id="dots-bar"></div>
+<div id="quiz-body"></div>
+
+<div id="result-screen">
+  <div class="result-inner">
+    <div class="result-emoji" id="res-emoji">🎉</div>
+    <div class="result-title" id="res-title">Résultat</div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-sub"  id="res-sub"></div>
+    <div class="result-bars" id="res-bars"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Recommencer</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const sections = [
+
+  // ─────────────────────────────────────────────
+  // 1. FIÈVRE AIGUË
+  // ─────────────────────────────────────────────
+  {
+    id:'fievre', label:'Fièvre Aiguë chez l\'Enfant', icon:'🌡️', color:'blue',
+    questions:[
+      { q:"À partir de quelle température parle-t-on de fièvre (prise rectale) ?",
+        opts:["≥ 37°C","≥ 37,5°C","≥ 38°C","≥ 39°C"], ans:2,
+        expl:"La fièvre est définie par une T° rectale ≥ 38°C. Entre 37,5 et 38°C on parle de 'température élevée'." },
+      { q:"La fièvre aiguë chez le nourrisson dure moins de combien de jours ?",
+        opts:["2 jours","5 jours","7 jours","10 jours"], ans:1,
+        expl:"Fièvre aiguë = < 5 jours chez le nourrisson, < 1 semaine chez l'enfant plus âgé." },
+      { q:"Quel est le critère principal d'évaluation de la gravité d'une fièvre ?",
+        opts:["Niveau de la température seul","3 domaines : défaillance vitale + étiologie sévère + terrain à risque","Le nombre de jours de fièvre","La présence de vomissements"], ans:1,
+        expl:"Le niveau de T° NE témoigne pas à lui seul de la gravité. La gravité s'évalue sur 3 domaines." },
+      { q:"Quelle voie est la référence absolue pour mesurer la température ?",
+        opts:["Auriculaire","Axillaire","Buccale","Rectale"], ans:3,
+        expl:"La voie rectale avec thermomètre électronique est la méthode de référence absolue." },
+      { q:"Les convulsions fébriles simples concernent quelle tranche d'âge ?",
+        opts:["0–3 mois","6 mois – 5 ans","3–10 ans","Tout âge"], ans:1,
+        expl:"2–5% des enfants entre 6 mois et 5 ans font des convulsions fébriles, sans antécédents particuliers." },
+      { q:"Une convulsion fébrile est compliquée si elle dure plus de :",
+        opts:["5 minutes","10 minutes","15 minutes","30 minutes"], ans:2,
+        expl:"Compliquée si > 15 min, ou focalisée, ou récidivante dans les 24h, ou chez enfant < 6 mois ou > 5 ans." },
+      { q:"Quel purpura fébrile doit faire craindre en urgence une méningococcémie ?",
+        opts:["Purpura thrombopénique","Purpura fébrile extensif non résolutif","Purpura rhumatoïde","Purpura vasculaire simple"], ans:1,
+        expl:"Le purpura fébrile extensif est une URGENCE absolue → méningocoque (purpura fulminans)." },
+      { q:"Quel nourrisson fébrile doit être hospitalisé systématiquement ?",
+        opts:["< 6 mois","< 3 mois","< 1 an","< 6 semaines uniquement"], ans:1,
+        expl:"Nourrisson < 3 mois fébrile = urgence diagnostique et thérapeutique → hospitalisation systématique." },
+      { q:"Quelle est la dose de paracétamol chez l'enfant ?",
+        opts:["5 mg/kg/prise","10–15 mg/kg/prise 3–4x/j","20 mg/kg/prise 2x/j","40 mg/kg en dose unique"], ans:1,
+        expl:"Paracétamol : 10–15 mg/kg/prise, 3 à 4 fois par jour maximum." },
+      { q:"L'ibuprofène est contre-indiqué avant quel âge ?",
+        opts:["1 mois","3 mois","6 mois","1 an"], ans:1,
+        expl:"L'ibuprofène est autorisé à partir de 3 mois à 5–10 mg/kg/prise toutes les 6–8h (max 40 mg/kg/j)." },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // 2. PNEUMONIES AIGUËS
+  // ─────────────────────────────────────────────
+  {
+    id:'pneumo', label:'Pneumonies Aiguës Communautaires', icon:'🫁', color:'teal',
+    questions:[
+      { q:"La pneumonie est la combien-ième cause infectieuse de mortalité chez l'enfant < 5 ans ?",
+        opts:["1ère","2ème","3ème","4ème"], ans:0,
+        expl:"La pneumonie est la 1ère cause infectieuse de mortalité chez l'enfant < 5 ans dans le monde." },
+      { q:"Quel est le 1er agent bactérien de la pneumonie chez l'enfant toutes tranches d'âge confondues ?",
+        opts:["Haemophilus influenzae","Streptococcus pneumoniae","Mycoplasma pneumoniae","Staphylococcus aureus"], ans:1,
+        expl:"Le pneumocoque (S. pneumoniae) est le 1er agent bactérien chez l'enfant toutes tranches d'âge." },
+      { q:"Chez un enfant de 8 ans, quel germe doit-on suspecter en 1ère intention ?",
+        opts:["VRS","Pneumocoque","Mycoplasma pneumoniae","Staphylocoque"], ans:2,
+        expl:"Chez les 5–15 ans, Mycoplasma pneumoniae est en tête, suivi de Chlamydophila pneumoniae et du pneumocoque." },
+      { q:"La pneumonie à pneumocoque débute de façon :",
+        opts:["Progressive avec toux sèche","Brutale avec fièvre élevée et altération de l'état général","Insidieuse sans fièvre","Progressif avec signes extrapulmonaires"], ans:1,
+        expl:"Pneumocoque : début brutal, fièvre +++ (≥ 39°C), état général altéré, foyer auscultatoire." },
+      { q:"Quel signe radiologique est caractéristique de la pneumonie alvéolaire à pneumocoque ?",
+        opts:["Opacités bilatérales mal limitées","Opacité systématisée unilobaire avec bronchogramme aérien","Hyperclarté pulmonaire","Épanchement bilatéral"], ans:1,
+        expl:"Opacité systématisée unilobaire + bronchogramme aérien = pneumonie alvéolaire à pneumocoque." },
+      { q:"En dessous de quelle valeur de SpO₂ y a-t-il un critère de gravité ?",
+        opts:["98%","95%","90%","85%"], ans:1,
+        expl:"SpO₂ < 95% est un critère de gravité dans la pneumonie de l'enfant." },
+      { q:"Pour quel germe l'antibiothérapie par amoxicilline est-elle inappropriée et un macrolide est nécessaire ?",
+        opts:["Pneumocoque","Haemophilus","Mycoplasma pneumoniae","Staphylocoque"], ans:2,
+        expl:"Mycoplasma pneumoniae résiste aux β-lactamines → macrolide (érythromycine, clarithromycine)." },
+      { q:"Quelle est la dose d'amoxicilline pour traiter une pneumonie bactérienne chez l'enfant ?",
+        opts:["50 mg/kg/j","80–100 mg/kg/j en 3 prises × 7j","30 mg/kg/j","150 mg/kg/j"], ans:1,
+        expl:"Amoxicilline : 80–100 mg/kg/j en 3 prises pendant 7 jours (max 3g/j)." },
+      { q:"Quel est le critère principal d'efficacité du traitement antibiotique de la pneumonie ?",
+        opts:["Disparition de la toux","Apyrexie (disparition de la fièvre)","Normalisation de la radio","Disparition de la douleur"], ans:1,
+        expl:"L'apyrexie est le critère d'efficacité principal. Apyrexie en 24–48h sous amoxicilline (pneumocoque)." },
+      { q:"Le Staphylocoque aureus donne quel tableau radiologique caractéristique ?",
+        opts:["Opacité unilobaire simple","Pleuro-pneumopathie bulleuse","Opacités bilatérales diffuses","Épanchement bilatéral"], ans:1,
+        expl:"Staphylocoque aureus → pleuro-pneumopathie bulleuse du nourrisson, tableau sévère." },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // 3. DIARRHÉE
+  // ─────────────────────────────────────────────
+  {
+    id:'diarrhee', label:'Diarrhée en Pédiatrie', icon:'💊', color:'orange',
+    questions:[
+      { q:"La diarrhée est la combien-ième cause de mortalité chez l'enfant < 5 ans selon l'OMS ?",
+        opts:["1ère","2ème","3ème","4ème"], ans:1,
+        expl:"La diarrhée est la 2ème cause de mortalité chez l'enfant < 5 ans après la pneumonie." },
+      { q:"Quelle est la définition de la diarrhée chronique ou persistante ?",
+        opts:["Diarrhée > 3 jours","Diarrhée > 7 jours","Diarrhée > 14 jours","Diarrhée > 1 mois"], ans:2,
+        expl:"Diarrhée persistante ou chronique = durée > 14 jours." },
+      { q:"Quel virus est la cause la plus fréquente de diarrhée aiguë chez l'enfant ?",
+        opts:["Adénovirus","Rotavirus","Coronavirus","Entérovirus"], ans:1,
+        expl:"Le Rotavirus est le virus le plus fréquemment impliqué, responsable de 50–80% des diarrhées aiguës." },
+      { q:"Quel mécanisme caractérise la diarrhée à E. coli entérotoxigène ?",
+        opts:["Invasion et destruction des entérocytes","Activation de l'adénylcyclase → sécrétion d'eau","Accélération motrice","Réaction immunologique"], ans:1,
+        expl:"E. coli entérotoxigène sécrète une toxine qui active l'adénylcyclase → sécrétion d'eau et d'électrolytes." },
+      { q:"Quel germe est associé au Syndrome Hémolytique et Urémique (SHU) ?",
+        opts:["Salmonella typhimurium","Campylobacter jejuni","E. coli entéro-hémorragique (O157:H7)","Shigella sonnei"], ans:2,
+        expl:"E. coli entéro-hémorragique (sérotype O157:H7) produit des vérotoxines → colites hémorragiques → SHU." },
+      { q:"Quel signe clinique est le plus important pour évaluer le degré de déshydratation ?",
+        opts:["Sécheresse buccale","Perte de poids","Absence de larmes","Pli cutané"], ans:1,
+        expl:"La perte de poids est l'élément clinique le plus important pour évaluer la déshydratation." },
+      { q:"Quel est le traitement de première intention de la diarrhée aiguë avec déshydratation ?",
+        opts:["Antibiotiques","Réhydratation orale (SRO)","Antidiarrhéiques","Perfusion IV systématique"], ans:1,
+        expl:"Les SRO (solutions de réhydratation orale) sont le traitement de 1ère intention dès que possible." },
+      { q:"À quel degré de déshydratation survient le choc hypovolémique ?",
+        opts:["< 5%","5–10%","> 10%","> 15%"], ans:2,
+        expl:"Déshydratation > 10% = pli cutané franc + signes de choc : tachycardie, TRC allongé, hypotension." },
+      { q:"La coproculture est-elle systématique dans toute diarrhée ?",
+        opts:["Oui, toujours","Non, seulement si diarrhée glairo-sanglante fébrile, signes sévères, > 14j, ou terrain débilité","Seulement chez le nourrisson < 3 mois","Oui si diarrhée > 3 jours"], ans:1,
+        expl:"La coproculture a des indications précises : diarrhée glairo-sanglante très fébrile, manifestations sévères, > 14j, terrain débilité, épidémie." },
+      { q:"En cas de choc hypovolémique sur déshydratation aiguë, quel est le remplissage vasculaire ?",
+        opts:["NaCl 0,9% 10 ml/kg","NaCl 0,9% 20 ml/kg en bolus","Sérum glucosé 5% 30 ml/kg","Albumine 20% 5 ml/kg"], ans:1,
+        expl:"NaCl 0,9% 20 ml/kg en bolus IV pour corriger le choc hypovolémique." },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // 4. VOMISSEMENTS
+  // ─────────────────────────────────────────────
+  {
+    id:'vomit', label:'Vomissements du Nourrisson et de l\'Enfant', icon:'🤮', color:'green',
+    questions:[
+      { q:"Quelle est la différence entre vomissement et régurgitation ?",
+        opts:["Aucune différence clinique","Vomissement = contraction musculaire active ; régurgitation = remontée passive","Régurgitation = toujours pathologique","Vomissement = toujours pathologique"], ans:1,
+        expl:"Vomissement = rejet actif avec contractions musculaires. Régurgitation = remontée passive et petite quantité, souvent physiologique." },
+      { q:"La Sténose Hypertrophique du Pylore (SHP) touche surtout :",
+        opts:["Le nourrisson de 3 à 5 semaines, surtout masculin","Le nourrisson > 6 mois","L'enfant de 2 à 5 ans","Le nouveau-né < 7 jours"], ans:0,
+        expl:"SHP = nourrisson de 3–5 semaines (extrêmes : 8j–4 mois), garçons dans 75–80% des cas." },
+      { q:"Quel est le caractère pathognomonique des vomissements de la SHP ?",
+        opts:["Vomissements bilieux importants","Vomissements en jet, alimentaires, jamais bilieux, appétit conservé","Vomissements avec sang","Vomissements matinaux sans douleur"], ans:1,
+        expl:"SHP : vomissements en JET, explosifs, alimentaires (lait non digéré), JAMAIS bilieux, avec appétit conservé (nourrisson affamé)." },
+      { q:"L'Invagination Intestinale Aiguë (IIA) touche surtout quel groupe d'âge ?",
+        opts:["0–1 mois","2 mois – 2 ans","3–5 ans","6–10 ans"], ans:1,
+        expl:"L'IIA survient surtout entre 2 mois et 2 ans, sex-ratio 3 garçons pour 2 filles." },
+      { q:"Quelle est la triade clinique évocatrice d'IIA ?",
+        opts:["Fièvre + vomissements + diarrhée","Cris brutaux avec pâleur paroxystiques + refus du biberon + rectorragies","Vomissements en jet + constipation + olive palpable","Douleur abdominale diffuse + défense + fièvre"], ans:1,
+        expl:"IIA = douleurs paroxystiques (cris + pâleur), somnolence entre les crises, refus du biberon, rectorragies (tardives)." },
+      { q:"Quel antiémétique est CONTRE-INDIQUÉ chez l'enfant ?",
+        opts:["Ondansétron","Dompéridone","Métoclopramide","Granisétron"], ans:2,
+        expl:"Le Métoclopramide est contre-indiqué chez l'enfant (risque de dyskinésies)." },
+      { q:"À quel niveau se trouve la CTZ (Chemoreceptor Trigger Zone) ?",
+        opts:["Cortex cérébral","Bulbe rachidien","Cervelet","Moelle épinière"], ans:1,
+        expl:"Dans le bulbe rachidien se trouvent 2 zones : le centre de vomissements et la CTZ (sensible aux stimuli chimiques)." },
+      { q:"Les vomissements matinaux en jet doivent faire évoquer :",
+        opts:["Gastro-entérite","Hypertension intracrânienne (HTIC)","Sténose hypertrophique du pylore","Allergie alimentaire"], ans:1,
+        expl:"Vomissements matinaux + en jet + signes neurologiques → penser HTIC (tumeur cérébrale, hématome)." },
+      { q:"Quel est le traitement chirurgical de la SHP ?",
+        opts:["Gastrectomie partielle","Pylorotomie extramuqueuse","Résection anastomose","Désinvagination chirurgicale"], ans:1,
+        expl:"SHP → pylorotomie extramuqueuse (section de la musculeuse hypertrophiée en préservant la muqueuse)." },
+      { q:"Quelle complication biologique principale survient lors de vomissements répétés ?",
+        opts:["Acidose hyperchlorémique","Alcalose hypochlorémique avec hypokaliémie","Acidose lactique","Hypernatrémie"], ans:1,
+        expl:"Vomissements répétés → perte de HCl → alcalose métabolique + hypochlorémie + hypokaliémie." },
+    ]
+  },
+
+  // ─────────────────────────────────────────────
+  // 5. GLOMÉRULOPATHIES
+  // ─────────────────────────────────────────────
+  {
+    id:'glom', label:'Glomérulopathies (GNA + Syndrome Néphrotique)', icon:'🫘', color:'purple',
+    questions:[
+      { q:"Quelle est la définition biologique du Syndrome Néphrotique ?",
+        opts:["Protéinurie + hématurie + HTA","Protéinurie abondante + hypoalbuminémie < 30 g/L + hyperlipidémie + œdèmes","Hématurie + insuffisance rénale + œdèmes","Protéinurie + hypocomplémentémie"], ans:1,
+        expl:"SN = protéinurie abondante (> 40 mg/m²/h) + hypoalbuminémie < 30 g/L + hyperlipidémie + œdèmes." },
+      { q:"La lésion histologique la plus fréquente dans le SNI est :",
+        opts:["Hyalinose segmentaire et focale (HSF)","Lésions glomérulaires minimes (LGM) dans 80% des cas","Glomérulonéphrite membranoproliférative (GNMP)","Néphropathie membraneuse (GEM)"], ans:1,
+        expl:"LGM = 80% des SNI de l'enfant → cortico-sensible, pronostic favorable." },
+      { q:"Quelle tranche d'âge est concernée par le Syndrome Néphrotique Idiopathique ?",
+        opts:["0–2 ans","2–12 ans","5–15 ans","Tout âge"], ans:1,
+        expl:"SNI = survenue brutale chez un enfant de 2 à 12 ans, LGM dans 80% des cas." },
+      { q:"Quel est le traitement de base du SNI ?",
+        opts:["Cyclosporine","Corticothérapie : Prednisone 2 mg/kg/j × 4 semaines","Cyclophosphamide","Diurétiques + régime sans sel"], ans:1,
+        expl:"Prednisone 2 mg/kg/j (60 mg/m²/j) × 4 semaines (max 60–80 mg). C'est le traitement de base." },
+      { q:"On parle de corticorésistance dans le SN si :",
+        opts:["Rechute pendant la dégresssion","Pas de rémission après 4 semaines + pas de rémission 8j après Méthylprednisolone IV","≥ 4 rechutes par an","Rechute < 2 semaines après arrêt"], ans:1,
+        expl:"Corticorésistance = pas de rémission après 4 semaines de corticothérapie orale ET après les perfusions de méthylprednisolone." },
+      { q:"La GNA post-infectieuse touche principalement :",
+        opts:["Nourrisson < 2 ans","Enfant entre 2 et 14 ans","Adolescent > 15 ans","Adulte jeune"], ans:1,
+        expl:"GNA post-infectieuse : principalement l'enfant entre 2 et 14 ans, exceptionnelle avant 2 ans." },
+      { q:"Quel est l'intervalle libre entre l'infection streptococcique et les signes de GNA ?",
+        opts:["1–3 jours","5–7 jours","10–21 jours","1–2 mois"], ans:2,
+        expl:"L'intervalle libre entre l'infection streptococcique et la GNA est de 10 à 21 jours." },
+      { q:"Quelle anomalie biologique est caractéristique de la GNA post-infectieuse ?",
+        opts:["Hypercomplémentémie","Hypocomplémentémie (↓ C3)","Hyperprotidémie","Hyperlipidémie"], ans:1,
+        expl:"GNA post-infectieuse → hypocomplémentémie (↓ C3) par activation et consommation du complément." },
+      { q:"La triade classique de la GNA est :",
+        opts:["Protéinurie + hyperlipidémie + œdèmes","Hématurie + œdème + HTA","Fièvre + protéinurie + insuffisance rénale","Hématurie + oligurie + convulsions"], ans:1,
+        expl:"GNA : triade hématurie (macroscopique 25–30%) + œdème (85%) + HTA (60–80%)." },
+      { q:"Jusqu'à combien de temps l'hématurie microscopique peut-elle persister dans la GNA ?",
+        opts:["4 semaines","3 mois","6 mois","12–14 mois"], ans:3,
+        expl:"L'hématurie microscopique peut persister jusqu'à 12–14 mois après une GNA post-infectieuse." },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════
+//  CAS CLINIQUES
+// ═══════════════════════════════════════════════
+const casData = [
+  {
+    id:'cas1',
+    titre:'Nourrisson fébrile avec œdèmes',
+    color:'purple',
+    vignette:`<strong>Jean</strong>, 4 ans, est amené en consultation pour des <strong>gonflements du visage</strong> et des membres depuis 5 jours, surtout le matin. Sa mère note une prise de poids de 3 kg en 2 semaines. À l'examen : œdème bilatéral des paupières, des membres inférieurs prenant le godet. PA 100/65 mmHg. T° 37,2°C. La BU montre une protéinurie à +++.`,
+    questions:[
+      { q:"Quel diagnostic évoquez-vous en premier ?",
+        opts:["Insuffisance cardiaque","Syndrome néphrotique idiopathique","Glomérulonéphrite aiguë post-infectieuse","Kwashiorkor"], ans:1,
+        expl:"SNI : 4 ans, début brutal, œdèmes blancs mous prenant le godet, protéinurie +++, tension normale. Âge 2–12 ans = SNI." },
+      { q:"Quel bilan en urgence demandez-vous en premier ?",
+        opts:["Scanner abdominal","Ionogramme + bilan rénal + albuminémie + bilan lipidique + protéinurie 24h","Échographie cardiaque","Sérologies virales"], ans:1,
+        expl:"Bilan initial SN : NFS, ionogramme, bilan rénal, protéines sériques, albuminémie, profil lipidique, BU et protéinurie/créatinine." },
+      { q:"Quel traitement débutez-vous si le bilan confirme un SNI pur sans complication ?",
+        opts:["Furosémide en urgence","Prednisone 2 mg/kg/j × 4 semaines","Cyclophosphamide d'emblée","Albumine humaine en perfusion"], ans:1,
+        expl:"Prednisone 2 mg/kg/j (max 60–80 mg) × 4 semaines = traitement de base du 1er épisode de SNI." },
+    ]
+  },
+  {
+    id:'cas2',
+    titre:'Enfant avec hématurie après angine',
+    color:'blue',
+    vignette:`<strong>Marie</strong>, 7 ans, consulte pour <strong>urines rouge-brun</strong> depuis 2 jours. Ses parents rapportent une angine traitée il y a <strong>15 jours</strong>. À l'examen : PA 140/90 mmHg, œdèmes péri-orbitaires. T° 37°C. BU : hématurie +++, protéinurie ++. Créatinine légèrement ↑.`,
+    questions:[
+      { q:"Quel diagnostic est le plus probable ?",
+        opts:["Syndrome néphrotique idiopathique","Lithiase rénale","Glomérulonéphrite aiguë post-streptococcique","Pyélonéphrite aiguë"], ans:2,
+        expl:"GNA : angine 15 jours avant (intervalle libre 10–21j) + hématurie + HTA + œdèmes + protéinurie. Tableau typique." },
+      { q:"Quel dosage sérique confirme la physiopathologie de cette maladie ?",
+        opts:["Bilan hépatique","Dosage du complément (C3) → hypocomplémentémie","ASLO et anti-streptodornase","Les deux b et c sont corrects"], ans:3,
+        expl:"GNA post-streptococcique → hypocomplémentémie (C3 ↓) + sérologies streptococciques + (ASLO, anti-streptodornase)." },
+      { q:"Dans combien de temps l'HTA devrait-elle se normaliser sous traitement adapté ?",
+        opts:["24–48 heures","2 semaines","2 mois","6 mois"], ans:1,
+        expl:"La TA se normalise en 2 semaines dans la GNA post-infectieuse typique." },
+    ]
+  },
+  {
+    id:'cas3',
+    titre:'Nourrisson avec vomissements en jet',
+    color:'green',
+    vignette:`<strong>Paul</strong>, 4 semaines, garçon, est amené pour <strong>vomissements</strong> survenant après chaque biberon depuis 10 jours. Sa mère décrit des vomissements "en fontaine", abondants, contenant du lait caillé. Le nourrisson réclame immédiatement après avoir vomi. Perte de poids de 400g. Abdomen souple.`,
+    questions:[
+      { q:"Quel diagnostic évoquez-vous en priorité ?",
+        opts:["Invagination intestinale aiguë","Sténose hypertrophique du pylore","RGO sévère","Atrésie duodénale"], ans:1,
+        expl:"SHP : garçon 3–5 semaines, vomissements EN JET, alimentaires jamais bilieux, appétit conservé, perte de poids." },
+      { q:"Quel examen confirme le diagnostic à l'imagerie ?",
+        opts:["TDM abdominale","Échographie abdominale (hypertrophie musculaire pylore > 3 mm)","Fibroscopie digestive haute","Radiographie ASP debout"], ans:1,
+        expl:"Échographie abdominale = examen de référence : épaisseur musculaire pylorique > 3 mm confirme la SHP." },
+      { q:"Quel est le traitement curatif définitif ?",
+        opts:["Traitement médical seul (IPP)","Pylorotomie extramuqueuse chirurgicale","Désinvagination par lavement","Dilatation endoscopique"], ans:1,
+        expl:"Pylorotomie extramuqueuse (Fredet-Ramstedt) = traitement chirurgical curatif de la SHP." },
+    ]
+  },
+  {
+    id:'cas4',
+    titre:'Enfant avec diarrhée sanglante et fièvre',
+    color:'orange',
+    vignette:`<strong>Luc</strong>, 3 ans, est amené aux urgences pour <strong>diarrhée glairosanglante</strong> depuis 3 jours avec fièvre à <strong>39,5°C</strong>. Il a fait 8 selles en 24h. À l'examen : TRC 2 secondes, muqueuses légèrement sèches, poids stable. Pas de signes neurologiques. Retour de voyage familial au Mexique il y a 5 jours.`,
+    questions:[
+      { q:"Quelle bactérie devez-vous suspecter en priorité ?",
+        opts:["Rotavirus","Shigella ou E. coli entéro-invasif","Staphylococcus aureus","Campylobacter uniquement"], ans:1,
+        expl:"Diarrhée glairo-sanglante + fièvre élevée + voyage = Shigella ou E. coli entéro-invasif. Syndrome dysentérique fébrile." },
+      { q:"Quel examen demandez-vous en urgence ?",
+        opts:["Coproculture","NFS + CRP + ionogramme + bilan rénal ET coproculture","Échographie abdominale","Scanner abdominal"], ans:1,
+        expl:"Diarrhée sévère fébrile avec voyage : NFS + CRP + ionogramme + créatinine (SHU ?) + coproculture." },
+      { q:"Quel degré de déshydratation présente Luc (poids stable, TRC 2s, muqueuses légèrement sèches) ?",
+        opts:["< 5%","5–10%","> 10% avec choc","Aucune déshydratation"], ans:0,
+        expl:"TRC normal (< 3s), poids stable, signes modestes → déshydratation légère < 5%. Réhydratation orale possible." },
+    ]
+  },
+  {
+    id:'cas5',
+    titre:'Enfant de 18 mois avec fièvre et cris',
+    color:'teal',
+    vignette:`<strong>Awa</strong>, 18 mois, est amenée aux urgences pour <strong>épisodes de cris brutaux</strong> avec <strong>pâleur</strong> depuis ce matin, se répétant toutes les 20 minutes. Entre les crises, elle est somnolente. Pas de fièvre. Refus du biberon depuis ce matin. À l'examen : abdomen légèrement météorisé, sensible à la palpation du flanc droit. Pas de sang aux couches.`,
+    questions:[
+      { q:"Quel diagnostic devez-vous évoquer en urgence absolue ?",
+        opts:["Colique du nourrisson","Invagination intestinale aiguë","Appendicite","Méningite"], ans:1,
+        expl:"18 mois = dans la tranche 2mois–2ans, douleurs paroxystiques + pâleur + somnolence entre les crises + refus biberon = IIA jusqu'à preuve du contraire." },
+      { q:"Quel examen confirme le diagnostic ?",
+        opts:["Coproculture","Échographie abdominale (image en cocarde = boudin d'invagination)","TDM abdominale","Lavement baryté seul"], ans:1,
+        expl:"Échographie abdominale = examen de référence → image en cocarde caractéristique du boudin d'invagination." },
+      { q:"Quel est le traitement de l'IIA si pas de complication (< 48h, pas de nécrose) ?",
+        opts:["Antibiotiques seuls","Lavement pneumatique ou hydrostatique sous contrôle radiologique (désinvagination)","Chirurgie d'emblée","Mise en observation simple"], ans:1,
+        expl:"IIA sans complication → désinvagination par lavement pneumatique ou hydrostatique en 1ère intention. Chirurgie si échec ou complication." },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let totalQ = 0;
+let answered = [];
+let scores = {};
+
+function countTotal(){
+  sections.forEach(s=>{ totalQ += s.questions.length; scores[s.id]={right:0,total:s.questions.length}; });
+  casData.forEach(c=>{ totalQ += c.questions.length; scores[c.id]={right:0,total:c.questions.length}; });
+  answered = new Array(totalQ).fill(null);
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════
+function render(){
+  const body = document.getElementById('quiz-body');
+  body.innerHTML='';
+  let qi=0;
+
+  // Section questions
+  sections.forEach(sec=>{
+    const colorMap={blue:'#93c5fd',teal:'#67e8f9',orange:'#fcd34d',green:'#6ee7b7',purple:'#c4b5fd',pink:'#f9a8d4'};
+    const div = document.createElement('div');
+    div.innerHTML=`<div class="section-divider ${sec.color}">
+      <div class="section-icon">${sec.icon}</div>
+      <div class="section-info">
+        <h2 style="color:${colorMap[sec.color]}">${sec.label}</h2>
+        <p>${sec.questions.length} questions</p>
+      </div>
+      <div class="section-score-chip" id="chip-${sec.id}">— / ${sec.questions.length}</div>
+    </div>`;
+    body.appendChild(div);
+
+    sec.questions.forEach((q,i)=>{
+      const idx=qi++;
+      const wrap=document.createElement('div');
+      wrap.className='q-wrap';
+      wrap.innerHTML=`<div class="q-card" id="qcard-${idx}">
+        <div class="q-num">Q${idx+1} · ${sec.label}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="q-opts" id="opts-${idx}">
+          ${q.opts.map((o,oi)=>`<button class="q-opt" onclick="answer(${idx},${oi},${q.ans},'${sec.id}','${q.expl.replace(/'/g,"\\'")}')">
+            <span class="opt-letter">${'ABCD'[oi]}</span>${o}
+          </button>`).join('')}
+        </div>
+        <div class="q-feedback" id="fb-${idx}"></div>
+      </div>`;
+      body.appendChild(wrap);
+    });
+  });
+
+  // Cas cliniques
+  const casDiv=document.createElement('div');
+  casDiv.innerHTML=`<div class="section-divider pink" style="margin-top:30px;">
+    <div class="section-icon">🏥</div>
+    <div class="section-info">
+      <h2 style="color:#f9a8d4">Cas Cliniques</h2>
+      <p>5 cas · ${casData.reduce((a,c)=>a+c.questions.length,0)} questions intégrées</p>
+    </div>
+  </div>`;
+  body.appendChild(casDiv);
+
+  casData.forEach(cas=>{
+    const colorMap={blue:'rgba(59,130,246,0.15)',teal:'rgba(6,182,212,0.15)',orange:'rgba(245,158,11,0.15)',green:'rgba(16,185,129,0.15)',purple:'rgba(139,92,246,0.15)'};
+    const borderMap={blue:'rgba(59,130,246,0.35)',teal:'rgba(6,182,212,0.35)',orange:'rgba(245,158,11,0.35)',green:'rgba(16,185,129,0.35)',purple:'rgba(139,92,246,0.35)'};
+    const casEl=document.createElement('div');
+    casEl.className='cas-card';
+    casEl.style.borderColor=borderMap[cas.color]||'var(--border)';
+
+    let qsHtml='';
+    cas.questions.forEach((q,i)=>{
+      const idx=qi++;
+      qsHtml+=`<div class="cas-q">
+        <div class="cas-q-text">❓ Question ${i+1} : ${q.q}</div>
+        <div class="cas-q-opts" id="opts-${idx}">
+          ${q.opts.map((o,oi)=>`<button class="q-opt" onclick="answer(${idx},${oi},${q.ans},'${cas.id}','${q.expl.replace(/'/g,"\\'")}')">
+            <span class="opt-letter">${'ABCD'[oi]}</span>${o}
+          </button>`).join('')}
+        </div>
+        <div class="q-feedback" id="fb-${idx}"></div>
+      </div>`;
+    });
+
+    casEl.innerHTML=`<div class="cas-header" style="background:${colorMap[cas.color]||''}">
+      <span class="cas-num-badge">${cas.id.toUpperCase()}</span>
+      <span class="cas-titre">${cas.titre}</span>
+    </div>
+    <div class="cas-vignette">${cas.vignette}</div>
+    <div class="cas-questions">${qsHtml}</div>`;
+    body.appendChild(casEl);
+  });
+
+  // Build dots
+  const dotsEl=document.getElementById('dots-bar');
+  dotsEl.innerHTML=Array(totalQ).fill(0).map((_,i)=>`<div class="dot" id="dot-${i}"></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  ANSWER HANDLER
+// ═══════════════════════════════════════════════
+function answer(idx, chosen, correct, sectionId, expl){
+  if(answered[idx]!==null) return;
+  answered[idx] = chosen===correct;
+  const isRight = chosen===correct;
+
+  if(isRight) scores[sectionId].right++;
+
+  const opts=document.querySelectorAll(`#opts-${idx} .q-opt`);
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===correct) o.classList.add('correct');
+    else if(i===chosen) o.classList.add('wrong');
+  });
+
+  const fb=document.getElementById(`fb-${idx}`);
+  fb.textContent=(isRight?'✅ Correct ! ':'❌ Incorrect. ')+expl;
+  fb.className='q-feedback show '+(isRight?'ok':'ko');
+
+  const dot=document.getElementById(`dot-${idx}`);
+  dot.className='dot '+(isRight?'done-ok':'done-ko');
+
+  updateScore();
+  checkFinished();
+}
+
+function updateScore(){
+  const done=answered.filter(a=>a!==null).length;
+  const right=answered.filter(a=>a===true).length;
+  document.getElementById('global-score').textContent=`${right} / ${done}`;
+  document.getElementById('q-counter').textContent=`${done} / ${totalQ}`;
+  document.getElementById('global-bar').style.width=done?`${Math.round(right/done*100)}%`:'0%';
+
+  // section chips
+  sections.forEach(s=>{
+    const chip=document.getElementById(`chip-${s.id}`);
+    if(chip) chip.textContent=`${scores[s.id].right} / ${scores[s.id].total}`;
+  });
+}
+
+function checkFinished(){
+  if(answered.filter(a=>a!==null).length===totalQ) showResult();
+}
+
+// ═══════════════════════════════════════════════
+//  RESULT
+// ═══════════════════════════════════════════════
+function showResult(){
+  const right=answered.filter(a=>a===true).length;
+  const pct=Math.round(right/totalQ*100);
+  let emoji=pct>=80?'🏆':pct>=60?'💪':'📚';
+  let title=pct>=80?'Excellent !':pct>=60?'Très bien !':'Continue à réviser !';
+
+  document.getElementById('res-emoji').textContent=emoji;
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-score').textContent=`${right} / ${totalQ}`;
+  document.getElementById('res-sub').textContent=`${pct}% de bonnes réponses`;
+
+  const colors={
+    fievre:['#93c5fd','rgba(59,130,246,0.4)'],
+    pneumo:['#67e8f9','rgba(6,182,212,0.4)'],
+    diarrhee:['#fcd34d','rgba(245,158,11,0.4)'],
+    vomit:['#6ee7b7','rgba(16,185,129,0.4)'],
+    glom:['#c4b5fd','rgba(139,92,246,0.4)'],
+    cas1:['#f9a8d4','rgba(236,72,153,0.4)'],
+    cas2:['#93c5fd','rgba(59,130,246,0.4)'],
+    cas3:['#6ee7b7','rgba(16,185,129,0.4)'],
+    cas4:['#fcd34d','rgba(245,158,11,0.4)'],
+    cas5:['#67e8f9','rgba(6,182,212,0.4)'],
+  };
+  const labels={
+    fievre:'🌡️ Fièvre Aiguë',pneumo:'🫁 Pneumonies',diarrhee:'💊 Diarrhée',
+    vomit:'🤮 Vomissements',glom:'🫘 Glomérulopathies',
+    cas1:'🏥 Cas 1 – SN',cas2:'🏥 Cas 2 – GNA',cas3:'🏥 Cas 3 – SHP',
+    cas4:'🏥 Cas 4 – Diarrhée',cas5:'🏥 Cas 5 – IIA'
+  };
+
+  const barsEl=document.getElementById('res-bars');
+  barsEl.innerHTML=Object.keys(scores).map(id=>{
+    const s=scores[id];
+    const p=s.total>0?Math.round(s.right/s.total*100):0;
+    const [col,bg]=colors[id]||['#aaa','rgba(170,170,170,0.3)'];
+    return `<div class="rb-item">
+      <div class="rb-label">${labels[id]||id}</div>
+      <div class="rb-bar"><div class="rb-fill" style="width:${p}%;background:${col}"></div></div>
+      <div class="rb-score">${s.right} / ${s.total} (${p}%)</div>
+    </div>`;
+  }).join('');
+
+  setTimeout(()=>{ document.getElementById('result-screen').style.display='block'; }, 600);
+}
+
+function restart(){
+  document.getElementById('result-screen').style.display='none';
+  answered=new Array(totalQ).fill(null);
+  Object.keys(scores).forEach(k=>{ scores[k].right=0; });
+  render();
+  updateScore();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+countTotal();
+render();
+updateScore();
+</script>
+</body>
+</html>
